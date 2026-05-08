@@ -10,7 +10,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/flights")
 public class VueloController {
-    private static final List<Vuelo> vuelosEnMemoria = new ArrayList<>();
+    public static final List<Vuelo> vuelosEnMemoria = new ArrayList<>();
     private static long contadorId = 1;
 
     @PostMapping("/create")
@@ -20,8 +20,8 @@ public class VueloController {
         if (existe) {
             return ResponseEntity.badRequest().body(java.util.Map.of("error", "El número de vuelo ya existe"));
         }
-        if (newFlight.getEstDepartureTime().after(newFlight.getEstArrivalTime())) {
-            return ResponseEntity.badRequest().build();
+        if (newFlight.getEstDepartureTime().isAfter(newFlight.getEstArrivalTime())) {
+            return ResponseEntity.badRequest().body("La fecha de salida no puede ser posterior a la de llegada");
         }
         Vuelo nuevoVuelo = new Vuelo();
         nuevoVuelo.setId(contadorId++);

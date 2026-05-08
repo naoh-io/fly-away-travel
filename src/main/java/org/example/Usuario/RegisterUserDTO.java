@@ -5,6 +5,10 @@ import lombok.Data;
 
 @Data
 public class RegisterUserDTO {
+    private Long id;
+    public Long getId() {
+        return id;
+    }
 
     @NotBlank(message = "El email es requerido")
     @Email(message = "Debe ser un email válido")

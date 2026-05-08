@@ -24,6 +24,10 @@ public class UsuarioController {
         if (emailExiste) {
             return ResponseEntity.badRequest().body("El email ya está registrado");
         }
+
+        newUser.setId(contadorId++);
+        usuariosEnMemoria.add(newUser);
+
         usuariosEnMemoria.add(newUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(new NewIdDTO(contadorId++));
     }

@@ -1,6 +1,8 @@
 package org.example.Vuelo;
 
 import jakarta.validation.constraints.*;
+
+import java.time.OffsetDateTime;
 import java.util.Date;
 import lombok.Data;
 
@@ -16,10 +18,10 @@ public class NewFlightRequestDTO {
     private String airlineName;
 
     @NotNull(message = "La fecha de salida es requerida")
-    private Date estDepartureTime;
+    private OffsetDateTime estDepartureTime;
 
     @NotNull(message = "La fecha de llegada es requerida")
-    private Date estArrivalTime;
+    private OffsetDateTime estArrivalTime;
 
     @NotNull
     @Min(value = 1, message = "Debe haber al menos 1 asiento")

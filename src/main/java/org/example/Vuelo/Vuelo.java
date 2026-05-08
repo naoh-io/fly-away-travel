@@ -3,7 +3,8 @@ package org.example.Vuelo;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
-import java.util.Date;
+
+import java.time.OffsetDateTime;
 
 @Data
 @NoArgsConstructor
@@ -12,7 +13,7 @@ public class Vuelo {
     private Long id;
     private String flightNumber;
     private String airlineName;
-    private Date estDepartureTime;
-    private Date estArrivalTime;
+    private OffsetDateTime estDepartureTime;
+    private OffsetDateTime estArrivalTime;
     private Integer availableSeats;
 }
