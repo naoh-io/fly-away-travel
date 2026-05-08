@@ -1,6 +1,7 @@
 package org.example.Vuelo;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
@@ -31,7 +32,19 @@ public class VueloController {
         nuevoVuelo.setAvailableSeats(newFlight.getAvailableSeats());
         vuelosEnMemoria.add(nuevoVuelo);
         Vuelo vueloGuardado = nuevoVuelo;
-        return ResponseEntity.ok(new NewIdDTO(nuevoVuelo.getId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new NewIdDTO(nuevoVuelo.getId()));
 
+    }
+    @GetMapping("/search")
+    public ResponseEntity<?> searchFlights(
+            @RequestParam(required = false) String flightNumber,
+            @RequestParam(required = false) String airlineName) {
+
+        var resultados = vuelosEnMemoria.stream()
+                .filter(v -> (flightNumber == null || v.getFlightNumber().contains(flightNumber)))
+                .filter(v -> (airlineName == null || v.getAirlineName().contains(airlineName)))
+                .toList();
+
+        return ResponseEntity.ok(resultados);
     }
 }

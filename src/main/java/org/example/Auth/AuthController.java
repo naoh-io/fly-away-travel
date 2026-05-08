@@ -18,24 +18,25 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequestDTO loginRequest) {
 
-        // 1. Buscar si el email existe en tu lista de UserController
-        // (Asumiendo que usuariosEnMemoria es estática y accesible)
         var usuarioOpt = UsuarioController.usuariosEnMemoria.stream()
                 .filter(u -> u.getEmail().equalsIgnoreCase(loginRequest.getEmail()))
                 .findFirst();
 
         if (usuarioOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email desconocido");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Email desconocido");
         }
+
         RegisterUserDTO usuario = usuarioOpt.get();
 
-        // 3. Validar contraseña incorrecta
+
         if (!usuario.getPassword().equals(loginRequest.getPassword())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Contraseña incorrecta");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Contraseña incorrecta");
         }
 
-        // 4. Retornar token JWT (simulado por ahora para cumplir con el formato)
-        String fakeJwt = "<eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.simulated.token>" + usuario.getFirstName();
-        return ResponseEntity.ok(Map.of("token", fakeJwt));
+
+        String simulatedJwt = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+        return ResponseEntity.ok(Map.of("token", simulatedJwt));
     }
 }

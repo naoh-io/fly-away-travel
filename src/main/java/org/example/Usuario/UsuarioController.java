@@ -2,6 +2,7 @@ package org.example.Usuario;
 
 import jakarta.validation.Valid;
 import org.example.Vuelo.NewIdDTO;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
@@ -16,9 +17,15 @@ public class UsuarioController {
     private static long contadorId = 1;
 
     @PostMapping("/register")
-    public ResponseEntity<NewIdDTO> register(@Valid @RequestBody RegisterUserDTO newUser) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterUserDTO newUser) {
+        boolean emailExiste = usuariosEnMemoria.stream()
+                .anyMatch(u -> u.getEmail().equalsIgnoreCase(newUser.getEmail()));
+
+        if (emailExiste) {
+            return ResponseEntity.badRequest().body("El email ya está registrado");
+        }
         usuariosEnMemoria.add(newUser);
-        return ResponseEntity.ok(new NewIdDTO(contadorId++));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new NewIdDTO(contadorId++));
     }
 }
 
