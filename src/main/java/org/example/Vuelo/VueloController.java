@@ -47,4 +47,31 @@ public class VueloController {
 
         return ResponseEntity.ok(resultados);
     }
+    @DeleteMapping("/clear")
+    public ResponseEntity<?> clear() {
+        vuelosEnMemoria.clear();
+        contadorId = 1L;
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/create-many")
+    public ResponseEntity<?> createMany(@RequestBody CreateManyDTO manyFlights) {
+        if (manyFlights == null || manyFlights.getInputs() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        for (NewFlightRequestDTO input : manyFlights.getInputs()) {
+            this.create(input);
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+}
+
+class CreateManyDTO {
+    private List<NewFlightRequestDTO> inputs;
+
+    public CreateManyDTO() {}
+
+    public List<NewFlightRequestDTO> getInputs() { return inputs; }
+    public void setInputs(List<NewFlightRequestDTO> inputs) { this.inputs = inputs; }
 }

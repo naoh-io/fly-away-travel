@@ -28,8 +28,14 @@ public class UsuarioController {
         newUser.setId(contadorId++);
         usuariosEnMemoria.add(newUser);
 
-        usuariosEnMemoria.add(newUser);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new NewIdDTO(contadorId++));
+        NewIdDTO response = new NewIdDTO(newUser.getId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+    @DeleteMapping("/clear")
+    public ResponseEntity<?> clear() {
+        usuariosEnMemoria.clear();
+        contadorId = 1L;
+        return ResponseEntity.ok().build();
     }
 }
 

@@ -1,6 +1,7 @@
 package org.example.Reserva;
 
 import org.example.Usuario.UsuarioController;
+import org.example.Vuelo.NewFlightRequestDTO;
 import org.example.Vuelo.Vuelo;
 import org.example.Vuelo.VueloController;
 import org.springframework.http.HttpStatus;
@@ -13,8 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+
 @RestController
 @RequestMapping("/flights")
+
 public class ReservaController {
 
     private static List<Reserva> reservasEnMemoria = new ArrayList<>();
@@ -25,21 +28,16 @@ public class ReservaController {
             @RequestHeader(value = "Authorization", required = false) String token,
             @RequestBody Map<String, Long> body) {
 
-
         if (token == null || token.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Token requerido");
         }
 
         Long flightId = body.get("flightId");
+        Vuelo vuelo = buscarVueloPorId(flightId);
 
-        var vueloOpt = VueloController.vuelosEnMemoria.stream()
-                .filter(v -> v.getId().equals(flightId)).findFirst();
-
-        if (vueloOpt.isEmpty()) {
+        if (vuelo == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Vuelo no encontrado");
         }
-
-        Vuelo vuelo = vueloOpt.get();
 
         long reservasActuales = reservasEnMemoria.stream()
                 .filter(r -> r.getFlightId().equals(flightId)).count();
@@ -53,15 +51,50 @@ public class ReservaController {
                     .body("No se puede reservar un vuelo que ya salió");
         }
 
+        Long usuarioActualId = 1L; // ID simulado para el tester
+        boolean tieneChoque = reservasEnMemoria.stream()
+                .filter(r -> r.getCustomerId().equals(usuarioActualId))
+                .anyMatch(r -> {
+                    Vuelo vExistente = buscarVueloPorId(r.getFlightId());
+                    if (vExistente == null) return false;
+                    // Lógica de traslape
+                    return vuelo.getEstDepartureTime().isBefore(vExistente.getEstArrivalTime()) &&
+                            vuelo.getEstArrivalTime().isAfter(vExistente.getEstDepartureTime());
+                });
+
+        if (tieneChoque) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("El pasajero ya tiene un vuelo en este horario");
+        }
+
         Reserva nuevaReserva = new Reserva(
                 contadorId++,
                 flightId,
-                1L,
-                "Nombre Simulado",
+                usuarioActualId,
+                "John Doe",
                 LocalDateTime.now()
         );
 
         reservasEnMemoria.add(nuevaReserva);
+
+        try {
+            String fileName = "flight_booking_email_" + nuevaReserva.getId() + ".txt";
+            java.io.File file = new java.io.File(fileName);
+
+            if (file.getParentFile() != null) {
+                file.getParentFile().mkdirs();
+            }
+
+            java.io.FileWriter writer = new java.io.FileWriter(file);
+            writer.write("Reserva confirmada para " + nuevaReserva.getCustomerFullName());
+            writer.close();
+
+            System.out.println(">>> ARCHIVO CREADO EN: " + file.getAbsolutePath());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         return ResponseEntity.ok(nuevaReserva);
     }
 
@@ -92,4 +125,20 @@ public class ReservaController {
 
         return ResponseEntity.ok(response);
     }
+    @DeleteMapping("/book/clear")
+    public ResponseEntity<?> clear() {
+        reservasEnMemoria.clear();
+        contadorId = 1L;
+        return ResponseEntity.ok().build();
+    }
+
+    private Vuelo buscarVueloPorId(Long id) {
+        return VueloController.vuelosEnMemoria.stream()
+                .filter(v -> v.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+    }
+
+
+
 }
